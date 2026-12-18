@@ -169,7 +169,21 @@ Jeder Auftrag unten beginnt sinngemäss mit diesem Text:
     und dem Test für S7.
   * Im Browser: S2, S3, S4 und S6 von Hand.
 * **Commit:** `feat: Anmeldung und Chat als React-Oberfläche`
-* **Geprüft und korrigiert:** _(nach dem Schritt ausfüllen)_
+* **Geprüft und korrigiert:**
+  * **Geprüft:** Test-Build grün, 32 Tests, darunter die Pflichttests zu S5 und S6. Gegenprobe mit
+    acht eingebauten Fehlern (Text als HTML, Name als HTML, ohne `id`-Prüfung, Feld vor der Antwort
+    geleert, leere Nachricht erlaubt, ohne `key`, Umschalt+Enter sendet, Name nicht gemerkt): Jeder
+    macht mindestens einen Test rot. S1 bis S7 mit einem Skript im echten Chrome 158 durchgespielt,
+    an einem Wegwerf-Stack mit eigener Datenbank: alle bestanden.
+  * **Geändert nach dem Blick auf die Bilder:** Die dunkle Fläche der Anmeldung war leer und zeigt
+    jetzt die Sprechblase aus dem Tab. Der Fokusrahmen der Felder war doppelt.
+  * **Aufgefallen:** Scrollt man nach oben und trifft in denselben 16 ms eine Nachricht ein, springt
+    die Liste trotzdem nach unten, weil der Browser das Scrollen erst mit dem nächsten Bild meldet
+    (0 von 20 Versuchen blieben oben, mit zwei Bildern Abstand 20 von 20). Bewusst gelassen: Ein
+    Mensch merkt davon nichts.
+  * **Verständnisfragen:** React macht aus `{message.content}` einen Textknoten, kein Element. Ohne
+    `key` blieben die Nachrichten des alten Raums stehen. Das Feld wird erst nach der Antwort
+    geleert, sonst wäre der Text bei einer `502` weg. Alle drei richtig.
 
 ---
 

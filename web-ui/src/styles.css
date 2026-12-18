@@ -1,0 +1,447 @@
+/*
+ * Das ganze Aussehen der App. Drei Flächen: dunkle Seitenleiste, weisser Chat,
+ * und Blau nur für das Eigene (eigene Nachrichten, Senden). So sieht man auf
+ * einen Blick, was von einem selbst kommt.
+ */
+:root {
+  color-scheme: light;
+  --ink: #17181c;
+  --ink-soft: #5c5f68;
+  --paper: #ffffff;
+  --foreign: #ecedf0;
+  --line: #d9dbe0;
+  --own: #0a5cff;
+  --own-dark: #0046d1;
+  --warning: #ffd84d;
+  --error: #b3141c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Genau eine Bildschirmhöhe: gescrollt wird nur in der Nachrichtenliste. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--own);
+  outline-offset: 2px;
+}
+
+/* Felder haben schon einen Rand. Der Fokus liegt darauf statt darum herum,
+   sonst sähe man zwei Rahmen. */
+input:focus-visible,
+textarea:focus-visible {
+  outline-width: 2px;
+  outline-offset: -1px;
+}
+
+.primary-button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--own);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.primary-button:hover {
+  background: var(--own-dark);
+}
+
+.primary-button:disabled {
+  background: var(--foreign);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+/* --- Anmeldung: dieselben zwei Flächen wie der Chat ---------------------- */
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) 3fr;
+  height: 100%;
+}
+
+.login-title {
+  padding: 32px;
+  /* Dieselbe Sprechblase wie im Tab, gross und vom Rand angeschnitten. */
+  background: var(--ink) url('/favicon.svg') no-repeat right -90px top 26% / 340px;
+  color: #ffffff;
+  font-size: 48px;
+  line-height: 1;
+  /* Der Titel steht unten links, auf der Höhe des Profils im Chat. */
+  align-content: end;
+}
+
+.login-form {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  justify-items: start;
+  padding: 32px clamp(24px, 8vw, 96px);
+}
+
+.login-form label {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.login-form input {
+  width: 100%;
+  max-width: 380px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.login-hint {
+  margin-bottom: 12px;
+  color: var(--ink-soft);
+}
+
+/* --- Chat: Seitenleiste und Raum nebeneinander --------------------------- */
+
+.chat-screen {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  height: 100%;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.sidebar :focus-visible {
+  outline-offset: -4px;
+}
+
+.room-list {
+  padding: 20px 0 20px 12px;
+}
+
+.room-list-title {
+  padding: 0 14px 10px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #b4b7c0;
+}
+
+.room-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  background: transparent;
+  text-align: left;
+}
+
+.room-button:hover {
+  background: #2c2e35;
+}
+
+/* Der offene Raum ist weiss und reicht bis an den Rand: Er gehört sichtbar zum
+   Chat daneben. */
+.room-button[aria-current='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.profile {
+  display: grid;
+  justify-items: start;
+  padding: 16px 12px 16px 26px;
+  border-top: 1px solid #34363e;
+}
+
+.profile-name {
+  max-width: 100%;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.profile-button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b4b7c0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile-button:hover {
+  color: #ffffff;
+}
+
+.no-room {
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  color: var(--ink-soft);
+  font-size: 18px;
+}
+
+.chat-room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.room-header {
+  flex: none;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.room-header h1 {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* Liegt über der Liste statt darin, damit beim Erscheinen nichts verrutscht. */
+.connection-notice {
+  position: absolute;
+  top: 57px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: 8px 24px;
+  background: var(--warning);
+  font-weight: 600;
+}
+
+.connection-notice[data-state='connected'] {
+  display: none;
+}
+
+/* Beim Öffnen eines Raums dauert das Verbinden nur Millisekunden. Erst nach
+   0.4 s anzeigen, sonst blitzt der Balken bei jedem Raumwechsel auf. */
+.connection-notice[data-state='connecting'] {
+  animation: appear 0s 0.4s backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+.message-list {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+
+.message-list:focus-visible {
+  outline-offset: -4px;
+}
+
+.message-list ol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.history-hint {
+  padding: 12px 0 24px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.message {
+  align-self: flex-start;
+  max-width: min(78%, 620px);
+}
+
+.message[data-own='true'] {
+  align-self: flex-end;
+}
+
+.message-meta {
+  padding: 0 4px 3px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.message[data-own='true'] .message-meta {
+  text-align: right;
+}
+
+.message-sender {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.message-content {
+  width: fit-content;
+  padding: 9px 14px;
+  border-radius: 4px 16px 16px 16px;
+  background: var(--foreign);
+  /* pre-wrap behält Zeilenumbrüche. anywhere bricht auch mitten im Wort um,
+     sonst sprengen 2000 Zeichen ohne Leerzeichen das Layout (S6). */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message[data-own='true'] .message-content {
+  margin-left: auto;
+  border-radius: 16px 4px 16px 16px;
+  background: var(--own);
+  color: #ffffff;
+}
+
+.message-input {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: end;
+  padding: 10px 24px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.input-hint,
+.input-error {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+
+.input-hint {
+  color: var(--ink-soft);
+}
+
+.input-error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* field-sizing: Das Feld wächst mit dem Text, bis max-height erreicht ist. */
+.message-input textarea {
+  width: 100%;
+  min-height: 44px;
+  max-height: 160px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 10px;
+  background: var(--paper);
+  resize: none;
+  field-sizing: content;
+  overflow-wrap: anywhere;
+}
+
+/* --- Schmale Fenster: Räume als Zeile über dem Chat ----------------------- */
+
+@media (max-width: 640px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-title {
+    padding: 24px;
+    background-position: right 24px center;
+    background-size: 44px;
+    font-size: 36px;
+  }
+
+  .login-form {
+    align-content: start;
+    padding: 32px 24px;
+  }
+
+  .chat-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .room-list {
+    padding: 8px 8px 0;
+  }
+
+  .room-list-title {
+    display: none;
+  }
+
+  .room-list ul {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .room-button {
+    border-radius: 10px 10px 0 0;
+  }
+
+  .sidebar {
+    flex-direction: column-reverse;
+  }
+
+  .profile {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 8px 22px 0;
+    border: 0;
+  }
+
+  .profile-button {
+    flex: none;
+  }
+
+  .room-header,
+  .message-list,
+  .message-input,
+  .connection-notice {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
