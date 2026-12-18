@@ -46,6 +46,10 @@ Queue und für den Batch-Writer — ohne dieses Ziel wäre beides überflüssig.
 
 ### 2.2 Clients
 
+> **Stand Bewertung 3 (Dezember 2026):** Der Web-Client ist gebaut, mit React 19, TypeScript und
+> Vite wie hier geplant. Er spricht REST und Server-Sent Events statt WebSocket. Details:
+> [`docs/spec-chat-oberflaeche.md`](docs/spec-chat-oberflaeche.md).
+
 | Client | Technologie | Zweck |
 |---|---|---|
 | Web | **React 19 + TypeScript + Vite** | Der Hauptclient. Zeigt die saubere Trennung Client / Server |
@@ -59,6 +63,11 @@ Es gibt keine Client-spezifische Sonderlogik im Backend.
 ## 3. Architektur
 
 ### 3.1 Container-Übersicht
+
+> **Stand Bewertung 3 (Dezember 2026):** Der Dienst heisst `gateway` und ist ein nginx, kein
+> Spring Boot. Ohne Login bleiben ihm zwei Aufgaben: die Oberfläche ausliefern und `/messages` und
+> `/stream` an den `chat-service` weiterreichen. Er hat keine Verbindung zu RabbitMQ. Die Prüfung
+> des Tokens folgt mit Keycloak. Das Bild unten zeigt das ursprüngliche Zielbild.
 
 ```mermaid
 flowchart TB
@@ -336,6 +345,10 @@ geschlossen — die Vorgabe „nur die Web-App" gilt auch für bequeme Werkzeuge
 ---
 
 ## 5. Projektstruktur
+
+> **Stand Bewertung 3 (Dezember 2026):** Der Ordner heisst `gateway/` statt `web-gateway/` und
+> enthält nur `nginx.conf` und `Dockerfile`. Die React-App liegt wie geplant in `web-ui/` und wird
+> im Docker-Build des `gateway` gebaut.
 
 ```
 it3c-m321/

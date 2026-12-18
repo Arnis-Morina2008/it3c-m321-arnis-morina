@@ -201,7 +201,31 @@ Jeder Auftrag unten beginnt sinngemäss mit diesem Text:
   `docker build --target test -f gateway/Dockerfile .` grün;
   `git ls-files | grep -E "(^|/)\.env$|node_modules"` leer.
 * **Commit:** `docs: README und Planung für die Chat-Oberfläche nachführen`
-* **Geprüft und korrigiert:** _(nach dem Schritt ausfüllen)_
+* **Geprüft und korrigiert:**
+  * **Geprüft:** Frischer Klon von GitHub (`cdd32e0`) mit `.env` aus `.env.example` und leerer
+    Datenbank. Weil der eigene Stack Port 8080 belegt, lief der Klon auf Port 8090 und in einem
+    eigenen Netz. S1 bis S7 spielte ein Skript im echten Chrome 158 durch:
+
+    | Nr | Gemessen | Ergebnis |
+    |---|---|---|
+    | S1 | Seite `200`, einziger Port am `gateway`; Senden klappt 8,5 s nach `up -d` | bestanden |
+    | S2 | 50 von 55 Nachrichten, gleich wie der Server, älteste oben, alle mit Absender und Zeit | bestanden |
+    | S3 | 6 Nachrichten je genau einmal, nach 37 bis 51 ms; eigene blau rechts, fremde grau links | bestanden |
+    | S4 | 0 Nachrichten aus A in B, nach dem Wechsel Verlauf von A, live nach 32 ms, kein Neuladen | bestanden |
+    | S5 | Hinweis nach 1,0 s, beide Nachrichten in beiden Fenstern genau einmal, 0 Duplikate | bestanden |
+    | S6 | Angriff steht als Text da, 0 Alarme; 2000 Zeichen auf 26 Zeilen, 0 px zu breit; leer: 0 Aufrufe | bestanden |
+    | S7 | Meldung nach 2,4 s, Text noch im Feld, nach dem Start gesendet | bestanden |
+    | S8 | 91 Funktionen, Komponenten und Tests mit Kommentar; keine `.env`, kein `node_modules` im Repo | bestanden |
+
+  * **Bewertung 2 nochmals geprüft:** `docs/abnahme.sh` im selben Klon, mit angepasstem Netznamen:
+    S1 bis S7 OK, `mvn clean test` mit 45 Tests ohne Fehler. S8 schlug an, weil das Suchmuster
+    `Stream\.` ein Satzende in einem Kommentar traf («… wie im Live-Stream.»). Satz umformuliert,
+    danach kein Treffer mehr.
+  * **Verworfen:** Ein Healthcheck für RabbitMQ, der Port 5672 prüft. Er beseitigt die `503` kurz
+    nach dem Start, aber bis zur ersten Nachricht dauert es 25,3 s statt 17,8 s.
+  * **Verständnisfragen:** Nach `up -d` ist der `gateway` sofort da, der `chat-service` und
+    RabbitMQ noch nicht. Der Nachhol-Puffer liegt im Speicher und ist nach einem Neustart leer,
+    darum kommt das Verpasste aus der Datenbank. Beide richtig.
 
 ---
 

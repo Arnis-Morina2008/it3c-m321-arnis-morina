@@ -165,7 +165,7 @@ abhängig machen. Preis: Kommt später das Anlegen von Räumen dazu, muss die Li
 └───────────────┴─┴───────────────────────────┴────────────┘
 ```
 
-- Nach der Anmeldung ist noch kein Raum gewählt; rechts steht «Wähle links einen Raum».
+- Nach der Anmeldung ist noch kein Raum gewählt; rechts steht «Wähle einen Raum, um mitzureden.»
 - Enter sendet, Umschalt+Enter macht eine neue Zeile.
 - Die Liste springt bei neuen Nachrichten nach unten, aber nur, wenn man schon unten war. Wer
   gerade weiter oben liest, wird nicht weggerissen.
@@ -178,6 +178,12 @@ abhängig machen. Preis: Kommt später das Anlegen von Räumen dazu, muss die Li
 Nur der `gateway` hat in `docker-compose.yml` einen `ports:`-Eintrag. Er startet auch, wenn der
 `chat-service` noch hochfährt (Namensauflösung erst beim Aufruf, 3.1). Die Seite erscheint dann
 sofort und zeigt «Verbindung wird aufgebaut …», statt dass der Browser eine Fehlerseite zeigt.
+
+Nach `docker compose up -d` dauert es noch etwa 9 s, bis das Senden klappt (gemessen im frischen
+Klon): Der Healthcheck von RabbitMQ meldet «healthy», bevor Port 5672 offen ist. Wer in dieser Zeit
+sendet, bekommt die Meldung aus S7 und verliert nichts. Ein strengerer Healthcheck wurde gemessen
+und verworfen: Er beseitigt die Fehlversuche, aber bis zur ersten Nachricht dauert es insgesamt
+länger (25 s statt 18 s).
 
 ### S2 Verlauf
 
@@ -294,6 +300,8 @@ Keine. Sie sind freiwillig, und jedes wäre zusätzlicher Vertrag, der S1 bis S8
 | `MessageItem.test.tsx` | **S6:** Eine Nachricht mit `<img src=x onerror=alert(1)>` wird gerendert. Der Text steht wörtlich da, und im Ergebnis gibt es kein `img`-Element. |
 | `ChatRoom.test.tsx` | **S5:** Eine Nachricht kommt über den Stream, der Stream bricht ab, nach der Neuverbindung liefern Verlauf *und* Stream dieselbe Nachricht nochmals und eine verpasste dazu. Beide stehen genau einmal da. |
 | `ChatRoom.test.tsx` | **S7:** `POST` antwortet mit `502`. Die Meldung erscheint, der Text steht noch im Feld. |
+| `App.test.tsx` | **S4:** Nach dem Raumwechsel ist nichts aus dem alten Raum zu sehen, sein Stream ist geschlossen. |
+| `useRoomMessages.test.ts` | **S5:** Reihenfolge Stream vor Verlauf, zweites Laden, neuer Stream nur nach `CLOSED`, Aufräumen beim Verlassen. |
 | `mergeMessages.test.ts` | Doppelte `id` wird übersprungen, sortiert wird nach Zeit. |
 | `MessageHistoryIntegrationTest` (Java) | Verlauf: nur der eigene Raum, höchstens 50, älteste zuerst, `400` bei ungültiger `roomId`. |
 | `MessageHistoryWithoutDatabaseTest` (Java) | Ohne Datenbank startet der Dienst, der Verlauf antwortet mit `503`. |

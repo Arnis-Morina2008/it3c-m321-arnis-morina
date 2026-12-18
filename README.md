@@ -4,7 +4,23 @@ Lernprojekt zum Modul **M321 Verteilte Systeme / Microservices**. Wir bauen geme
 Chat-Anwendung aus mehreren Services, die über eine Message Queue miteinander reden und mit
 docker-compose gestartet werden.
 
-## Für Lernende: so startest du
+## Starten
+
+Es braucht nur **Docker Desktop** und **Git**, kein Java und kein `npm`:
+
+```bash
+git clone https://github.com/<dein-benutzername>/it3c-m321.git
+cd it3c-m321
+cp .env.example .env
+docker compose up -d --build
+```
+
+Dann im Browser <http://localhost:8080> öffnen, einen Namen eingeben und einen Raum wählen. Für
+ein Gespräch ein zweites Fenster mit einem anderen Namen öffnen. Die Seite erscheint sofort;
+Nachrichten nimmt das System erst an, wenn RabbitMQ und der `chat-service` hochgefahren sind, das
+dauert etwa 10 Sekunden länger. Beenden mit `docker compose stop`.
+
+## Für Lernende: so richtest du alles ein
 
 1. Dieses Repository **forken** (Button «Fork» oben rechts).
 2. Deinen Fork klonen:
@@ -25,14 +41,17 @@ Alle Aufgaben werden in **deinem Fork** gelöst. Das Original-Repository bleibt 
 
 ```bash
 mvn clean test                   # alle Tests, RabbitMQ und PostgreSQL kommen per Testcontainers
-docker compose up -d --build     # rabbitmq, chat-service, postgres und batch-writer im Netz chat-net
+docker build --target test -f gateway/Dockerfile .   # Tests der Oberfläche, laufen im Container
+docker compose up -d --build     # alle Dienste im Netz chat-net, die Seite unter localhost:8080
 docker compose up -d --scale batch-writer=2   # zwei batch-writer an derselben Queue
 docker compose up -d --scale chat-service=2   # zwei chat-service, jeder mit eigener Zustell-Queue
 ```
 
-Kein Dienst veröffentlicht einen Port auf den Host. Der einzige offene Port des Gesamtsystems
-gehört später dem Gateway. Zum Ausprobieren schickt man Nachrichten deshalb aus einem
-Hilfscontainer im selben Netz:
+Nur der `gateway` veröffentlicht einen Port, nämlich `127.0.0.1:8080`. Er liefert die Oberfläche
+aus und reicht `/messages` und `/stream` an den `chat-service` weiter. Den Verlauf eines Raums
+sieht man darum auch direkt unter
+<http://localhost:8080/messages?roomId=3f2b1c4e-0000-0000-0000-000000000001>. Alle anderen Dienste
+erreicht man nur aus einem Hilfscontainer im selben Netz:
 
 ```bash
 docker run --rm --network chat-net curlimages/curl:8.10.1 -s -X POST http://chat-service:8080/messages \
@@ -76,13 +95,13 @@ Containernamen (`docker compose ps`). Alle Szenarien von Bewertung 2 prüft
 
 | Baustein | Technologie | Aufgabe | Stand |
 |---|---|---|---|
-| chat-service | Spring Boot 3, Java 21 | Nimmt Nachrichten per `POST /messages` an, legt sie auf Queue und Fanout-Exchange. Liefert sie live per `GET /stream?roomId=` (Server-Sent Events) an die Clients des Raums, jede Instanz mit eigener Queue an `chat.delivery` | vorhanden |
+| chat-service | Spring Boot 3, Java 21 | Nimmt Nachrichten per `POST /messages` an, legt sie auf Queue und Fanout-Exchange. Liefert sie live per `GET /stream?roomId=` (Server-Sent Events) an die Clients des Raums, jede Instanz mit eigener Queue an `chat.delivery`. Liest den Verlauf per `GET /messages?roomId=` aus PostgreSQL | vorhanden |
 | rabbitmq | RabbitMQ 3.13 | Message Queue zwischen den Services | vorhanden |
 | batch-writer | Spring Boot 3, Java 21 | Einziger Schreiber in die Datenbank: liest `chat.persist`, schreibt Stapel von bis zu 500 Nachrichten | vorhanden |
 | postgres | PostgreSQL | Speichert den Chat-Verlauf | vorhanden |
 | keycloak | Keycloak | Login (OIDC) | folgt |
-| web-gateway | nginx | Einziger nach aussen offener Port | folgt |
-| Web-UI | React | Browser-Client | folgt |
+| gateway | nginx | Einziger nach aussen offener Port (`localhost:8080`). Liefert die Oberfläche aus, reicht `/messages` und `/stream` weiter | vorhanden |
+| web-ui | React 19, TypeScript, Vite | Oberfläche im Browser: Name, Räume, Verlauf, Schreiben, live mitlesen. Wird im Dockerfile des `gateway` gebaut | vorhanden |
 
 Alles unterhalb des Gateways läuft in einem internen Docker-Netzwerk und ist von aussen nicht
 erreichbar.
@@ -101,6 +120,9 @@ erreichbar.
 - [`docs/spec-live-zustellung.md`](docs/spec-live-zustellung.md) und
   [`docs/plan-live-zustellung.md`](docs/plan-live-zustellung.md) — Spezifikation und
   Umsetzungsplan der Live-Zustellung, [`docs/abnahme.sh`](docs/abnahme.sh) prüft sie.
+- [`docs/spec-chat-oberflaeche.md`](docs/spec-chat-oberflaeche.md) und
+  [`docs/plan-chat-oberflaeche.md`](docs/plan-chat-oberflaeche.md) — Spezifikation und
+  Umsetzungsplan der Chat-Oberfläche und des `gateway`.
 - [`CLAUDE.md`](CLAUDE.md) — Codestil-Regeln für dieses Projekt. Gelten auch für dich.
 - [`docs/flipchart-chat-app.png`](docs/flipchart-chat-app.png) — das Flipchart aus der Lektion,
   von dem die Planung ausgeht.
