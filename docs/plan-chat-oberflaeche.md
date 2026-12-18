@@ -61,7 +61,17 @@ Jeder Auftrag unten beginnt sinngemäss mit diesem Text:
   * `MessageHistoryWithoutDatabaseTest`: Dienst startet, `GET /messages` → `503` in weniger als 5 s.
   * `mvn test -pl chat-service` → alle Tests grün, auch die aus Bewertung 2.
 * **Commit:** `feat: Verlauf eines Raums mit GET /messages lesen`
-* **Geprüft und korrigiert:** _(nach dem Schritt ausfüllen)_
+* **Geprüft und korrigiert:**
+  * **Geprüft:** `mvn test -pl chat-service` → 34 Tests, 0 Fehler, davon 6 neue. Am laufenden
+    Stack: `GET /messages` → `200`, ohne `roomId` → `400`. Mit gestopptem Postgres: `GET` → `503`
+    nach 2,02 s, `POST` → `202`; nach dem Start von Postgres stand die Nachricht in der Tabelle.
+  * **Geändert:** `initialization-fail-timeout: -1` wieder entfernt, obwohl der Auftrag es
+    verlangt. Gegenprobe: Der Test bleibt auch ohne die Einstellung grün. Hikari gibt den
+    Datenbankfehler von selbst als `SQLException` weiter, Spring macht daraus eine
+    `DataAccessException`. Der Kommentar dazu in `application.yml` war falsch.
+  * **Verständnisfragen:** `DESC` plus Umdrehen, weil `ASC LIMIT 50` die ältesten 50 gäbe. Kein
+    `depends_on: postgres`, weil der Start sonst an der Datenbank hinge. Ohne Postgres `503` nach
+    etwa 2 s über `connection-timeout` und `MessageExceptionHandler`. Alle drei richtig.
 
 ---
 

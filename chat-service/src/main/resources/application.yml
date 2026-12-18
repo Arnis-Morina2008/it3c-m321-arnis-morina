@@ -15,6 +15,17 @@ spring:
     # Vorgabewert von 60 s wären es ~120 s. Ein getöteter Prozess braucht das
     # nicht: Dessen Verbindung schliesst das Betriebssystem sofort.
     requested-heartbeat: 10s
+  datasource:
+    # Nur für den Verlauf (GET /messages). Senden und Live-Stream brauchen
+    # die Datenbank nicht (docs/spec-chat-oberflaeche.md 3.2).
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/${POSTGRES_DB:chat}
+    username: ${POSTGRES_USER:chat}
+    password: ${POSTGRES_PASSWORD:guest}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Ist die Datenbank weg, nach 2 s aufgeben statt nach den vorgegebenen
+      # 30 s. Die Oberfläche zeigt dann einen Hinweis und versucht es erneut.
+      connection-timeout: 2000
 
 server:
   port: 8080
