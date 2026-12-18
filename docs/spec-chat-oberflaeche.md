@@ -80,10 +80,19 @@ Browser ──localhost:8080──► gateway (nginx) ──chat-net──► ch
 
 | Ursache | Folge | Einstellung in nginx |
 |---|---|---|
-| nginx sammelt Antworten, bis ein Puffer voll ist | Nachrichten kommen verspätet und im Schwall | `proxy_buffering off` für `/stream` |
+| nginx sammelt Antworten, bis ein Puffer voll ist. Das passiert mit seinen Vorgabewerten: Puffern an **und** HTTP/1.0 zum Dienst | Nachrichten kommen verspätet und im Schwall, nicht einmal `:connected` kommt durch | `proxy_buffering off` für `/stream` und `proxy_http_version 1.1` mit leerem `Connection`-Header |
 | nginx trennt, wenn vom Dienst lange nichts kommt | Der Stream bricht in stillen Räumen ab | `proxy_read_timeout 60s`; der `chat-service` schickt alle 15 s ein Lebenszeichen, die Grenze greift also nur, wenn er wirklich hängt |
-| nginx spricht mit dem Dienst sonst HTTP/1.0 und schickt `Connection: close` | Kein sauberer Dauerstrom | `proxy_http_version 1.1` und leerer `Connection`-Header |
 | nginx löst den Namen `chat-service` nur beim Start auf | Nach einem Neustart mit neuer Adresse geht nichts mehr; ist der Dienst beim Start weg, startet nginx gar nicht | Docker-DNS als `resolver` mit 5 s Gültigkeit, Ziel als Variable |
+
+Gemessen am 18. Dezember 2026 mit nginx 1.28, je eine Nachricht durch den Proxy:
+
+| | HTTP/1.0 (Vorgabe) | HTTP/1.1 |
+|---|---|---|
+| `proxy_buffering on` (Vorgabe) | **kommt nicht an** (5 s gewartet) | nach 0,03 s |
+| `proxy_buffering off` | nach 0,03 s | nach 0,03 s |
+
+Eine der beiden Einstellungen würde also reichen. Gesetzt sind beide: `proxy_buffering off` sagt
+ausdrücklich, was gemeint ist, und hängt nicht davon ab, wie der Dienst seine Antwort verpackt.
 
 ### 3.2 Was am Backend neu ist und warum
 
