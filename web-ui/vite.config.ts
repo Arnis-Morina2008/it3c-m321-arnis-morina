@@ -11,5 +11,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    // Testing Library räumt nach jedem Test nur dann selbst auf, wenn afterEach global ist.
+    globals: true,
+    // Nachgebautes fetch und EventSource gelten nur für den Test, der sie setzt.
+    unstubGlobals: true,
   },
 });

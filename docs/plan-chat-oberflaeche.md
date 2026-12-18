@@ -136,7 +136,17 @@ Jeder Auftrag unten beginnt sinngemäss mit diesem Text:
   doppelte `id` einmal; `CLOSED` → nach 2 s neuer Stream; dieselbe Nachricht aus Stream und
   Verlauf nach der Neuverbindung genau einmal (S5); nach dem Abbau kommt nichts mehr an (S4).
 * **Commit:** `feat: Verlauf, Senden und Live-Stream in der Oberfläche`
-* **Geprüft und korrigiert:** _(nach dem Schritt ausfüllen)_
+* **Geprüft und korrigiert:**
+  * **Geprüft:** Test-Build und Produktions-Build grün, 20 Tests. Gegenprobe mit acht einzeln
+    eingebauten Fehlern (ohne `id`-Prüfung, Zeiten als Text verglichen, kein neuer Stream nach
+    `CLOSED`, immer ein neuer Stream, Wartezeit nicht gestrichen, Verlauf nur einmal geladen,
+    Laden nicht beendet, Verlauf vor dem Stream): Jeder macht mindestens einen Test rot.
+  * **Geändert:** Das Laden des Verlaufs liegt in einer eigenen Datei `api/historyLoader.ts` statt
+    in `useRoomMessages.ts`. Sonst hätte der Hook zwei Aufgaben. Dazu Tests für `chatApi`.
+    `roomStream` hat keinen eigenen Test, die Tests von `useRoomMessages` decken es ab.
+  * **Verständnisfragen:** Zuerst Stream, dann Verlauf, sonst gibt es eine Lücke. `CLOSED` tritt
+    bei einer `502` ein, dann gibt der Browser auf. Zweimal laden, weil der `batch-writer` später
+    schreibt. Alle drei richtig.
 
 ---
 
