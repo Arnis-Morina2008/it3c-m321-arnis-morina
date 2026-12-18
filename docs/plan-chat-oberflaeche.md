@@ -100,7 +100,18 @@ Jeder Auftrag unten beginnt sinngemäss mit diesem Text:
   * `docker compose stop chat-service` → `POST /messages` gibt in höchstens 10 s `502` oder `504`;
     nach `start` geht es wieder, ohne den `gateway` neu zu starten.
 * **Commit:** `feat: gateway mit nginx als einziger offener Port`
-* **Geprüft und korrigiert:** _(nach dem Schritt ausfüllen)_
+* **Geprüft und korrigiert:**
+  * **Geprüft:** `GET /` → `200`, einziger Port `127.0.0.1:8080` am `gateway`. Drei Nachrichten
+    durch den Stream nach 0,01 bis 0,03 s. Nach 70 s Stille ist der Stream noch offen (5
+    Lebenszeichen) und liefert weiter. `chat-service` gestoppt: `POST` → `502` nach 2,0 s; nach
+    `start` wieder `202`, ohne den `gateway` neu zu starten. Mit festem Namen in `proxy_pass` bricht
+    `nginx -t` ab: `host not found in upstream "chat-service"`. Test-Build grün.
+  * **Geändert:** Die Begründung für `proxy_buffering off` war falsch. Gegenprobe mit allen vier
+    Kombinationen: Der Stream hängt nur mit Puffern **und** HTTP/1.0 zusammen, das sind die
+    Vorgabewerte. Kommentar in `nginx.conf` und Spezifikation 3.1 berichtigt.
+  * **Verständnisfragen:** Kein CORS, weil Protokoll, Host und Port gleich sind. Mit den
+    Vorgabewerten hält nginx einzelne Nachrichten zurück. Ohne Variable und `resolver` wird der
+    Name nur beim Start aufgelöst. Alle drei richtig.
 
 ---
 

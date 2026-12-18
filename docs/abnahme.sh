@@ -179,21 +179,23 @@ else
   tail -30 "$WORK_DIR/s1.log"
 fi
 
-# --- S2: Stack starten, kein Port nach aussen --------------------------------
+# --- S2: Stack starten, nur der gateway mit Port nach aussen -----------------
+# Seit Bewertung 3 gibt es den gateway. Er darf als einziger Dienst einen Port
+# veröffentlichen, darum prüft S2 den Namen des Dienstes statt der Anzahl 0.
 
 echo "=== S2: docker compose up -d --build --wait"
 docker compose up -d --build --wait
 s2_exit=$?
-published=$(docker compose ps --format "{{.Service}} {{.Ports}}" | grep -c -- '->')
+published=$(docker compose ps --format "{{.Service}} {{.Ports}}" | grep -- '->' | awk '{print $1}' | tr '\n' ' ')
 running=$(docker compose ps --services --status running | wc -l | tr -d ' ')
 configured=$(docker compose config --services | wc -l | tr -d ' ')
-if [ "$s2_exit" = "0" ] && [ "$published" = "0" ] && [ "$running" = "$configured" ]; then
+if [ "$s2_exit" = "0" ] && [ "$published" = "gateway " ] && [ "$running" = "$configured" ]; then
   s2_status=OK
 else
   s2_status=FEHLER
 fi
-record S2 "Exit 0, $configured Dienste laufen, 0 Ports" \
-  "Exit $s2_exit, $running Dienste laufen, $published Ports" "$s2_status"
+record S2 "Exit 0, $configured Dienste laufen, Port nur am gateway" \
+  "Exit $s2_exit, $running Dienste laufen, Port an: $published" "$s2_status"
 
 # --- S3: zwei Instanzen, Raum A und B ---------------------------------------
 

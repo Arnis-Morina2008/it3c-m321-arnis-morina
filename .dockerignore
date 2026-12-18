@@ -1,0 +1,9 @@
+# Was nicht in den Build-Kontext gehört. Alle Dockerfiles bauen vom
+# Wurzelverzeichnis aus; ohne diese Datei würde Docker auch lokale
+# node_modules, alte Builds und die .env mitschicken.
+**/node_modules
+**/dist
+**/target
+.git
+.grill
+.env

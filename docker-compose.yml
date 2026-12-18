@@ -1,6 +1,6 @@
-# Ausbaustufe 1: nur der Broker und der chat-service.
-# Postgres, Keycloak, web-gateway und batch-writer kommen in den
-# folgenden Schritten dazu.
+# Die ganze Chat-App. Nur der gateway ist von aussen erreichbar, alle
+# anderen Dienste sprechen über das interne Netz chat-net miteinander.
+# Keycloak kommt in einem späteren Schritt dazu.
 services:
 
   rabbitmq:
@@ -73,8 +73,21 @@ services:
     networks:
       - chat-net
 
-# KEIN ports:-Eintrag in dieser Datei. Der einzige offene Port des
-# Gesamtsystems gehört später dem web-gateway.
+  # Liefert die Oberfläche aus und reicht /messages und /stream an den
+  # chat-service weiter. Der EINZIGE Dienst mit einem ports:-Eintrag.
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      # 127.0.0.1 davor: nur dieser Rechner kommt an die Seite, nicht das
+      # ganze Schulnetz. Solange es keinen Login gibt, ist das wichtig.
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - chat-service
+    networks:
+      - chat-net
+
 networks:
   chat-net:
     name: chat-net
