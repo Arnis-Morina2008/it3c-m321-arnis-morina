@@ -58,7 +58,7 @@ public class MessageHistoryRepository {
      * Methode einmal pro Zeile auf.
      *
      * Es ist derselbe Record wie beim Senden. So sieht eine Nachricht im
-     * Verlauf genau gleich aus wie im Live-Stream.
+     * Verlauf genau gleich aus, wie wenn sie live ankommt.
      */
     private ChatMessage mapRow(ResultSet resultSet, int rowNumber) throws SQLException {
         UUID id = resultSet.getObject("id", UUID.class);
